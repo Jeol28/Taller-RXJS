@@ -17,6 +17,7 @@ export class AppComponent {
   title = 'Taller RXJS';
 
   txtUser: string = '';
+  searchedUsername: string = '';
   usuario: User | null = null;
   postsWithComments: PostWithComments[] = [];
   notFound: boolean = false;
@@ -27,6 +28,7 @@ export class AppComponent {
   searchUser(): void {
     const query = this.txtUser.trim();
     if (!query) return;
+    this.searchedUsername = query;
 
     this.loading = true;
     this.notFound = false;
