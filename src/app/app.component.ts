@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { EMPTY, forkJoin } from 'rxjs';
+import { EMPTY, forkJoin, of } from 'rxjs';
 import { switchMap, map } from 'rxjs/operators';
 import { User } from './models/User';
 import { Post, PostWithComments } from './models/Post';
@@ -53,7 +53,7 @@ export class AppComponent {
         }),
         switchMap(postsRes => {
           if (!postsRes.posts || postsRes.posts.length === 0) {
-            return forkJoin([]);
+            return of([]);
           }
 
           const requests = postsRes.posts.map(post =>
