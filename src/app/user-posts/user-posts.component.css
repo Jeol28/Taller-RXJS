@@ -1,0 +1,19 @@
+.card {
+  border-radius: 12px;
+}
+
+.reactions span {
+  font-size: 0.95rem;
+}
+
+.comment-item {
+  padding: 12px;
+  background-color: #f8f9fa;
+  border-radius: 10px;
+}
+
+.comment-avatar {
+  width: 38px;
+  height: 38px;
+  font-size: 1rem;
+}
