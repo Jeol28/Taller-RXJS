@@ -25,7 +25,16 @@ export class AppComponent {
 
   searchUser(): void {
     const query = this.txtUser.trim();
-    if (!query) return;
+
+    if (!query) {
+      this.searchedUsername = '';
+      this.usuario = null;
+      this.postsWithComments = [];
+      this.notFound = false;
+      this.loading = false;
+      return;
+    }
+
     this.searchedUsername = query;
 
     this.loading = true;
