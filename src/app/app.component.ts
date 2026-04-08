@@ -1,10 +1,9 @@
 import { Component } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { EMPTY, forkJoin, of } from 'rxjs';
 import { switchMap, map } from 'rxjs/operators';
 import { User } from './models/User';
-import { Post, PostWithComments } from './models/Post';
-import { Comment } from './models/Comment';
+import { PostWithComments } from './models/Post';
+import { UserService } from './services/user.service';
 
 @Component({
   selector: 'app-root',
@@ -13,7 +12,6 @@ import { Comment } from './models/Comment';
 })
 export class AppComponent {
 
-  ROOT_URL = 'https://dummyjson.com';
   title = 'Taller RXJS';
 
   txtUser: string = '';
@@ -23,7 +21,7 @@ export class AppComponent {
   notFound: boolean = false;
   loading: boolean = false;
 
-  constructor(private http: HttpClient) {}
+  constructor(private userService: UserService) {}
 
   searchUser(): void {
     const query = this.txtUser.trim();
@@ -35,10 +33,10 @@ export class AppComponent {
     this.usuario = null;
     this.postsWithComments = [];
 
-    this.http.get<{ users: User[] }>(`${this.ROOT_URL}/users/search?q=${query}`)
+    this.userService.searchUsers(query)
       .pipe(
-        switchMap(res => {
-          const found = res.users.find(
+        switchMap(users => {
+          const found = users.find(
             u => u.username.toLowerCase() === query.toLowerCase()
           );
 
@@ -49,16 +47,16 @@ export class AppComponent {
           }
 
           this.usuario = found;
-          return this.http.get<{ posts: Post[] }>(`${this.ROOT_URL}/posts/user/${found.id}`);
+          return this.userService.getPostsByUser(found.id);
         }),
-        switchMap(postsRes => {
-          if (!postsRes.posts || postsRes.posts.length === 0) {
+        switchMap(posts => {
+          if (!posts || posts.length === 0) {
             return of([]);
           }
 
-          const requests = postsRes.posts.map(post =>
-            this.http.get<{ comments: Comment[] }>(`${this.ROOT_URL}/posts/${post.id}/comments`).pipe(
-              map(commentsRes => ({ post, comments: commentsRes.comments } as PostWithComments))
+          const requests = posts.map(post =>
+            this.userService.getCommentsByPost(post.id).pipe(
+              map(comments => ({ post, comments } as PostWithComments))
             )
           );
 
